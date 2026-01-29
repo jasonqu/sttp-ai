@@ -146,12 +146,8 @@ class AgentSpec extends AnyFlatSpec with Matchers {
   }
 
   it should "handle tool execution errors gracefully" in {
-    val errorTool = AgentTool.fromFunction(
-      "error_tool",
-      "Tool that throws"
-    ) { (_: DummyInput) =>
-      throw new RuntimeException("Tool error")
-    }
+    val fun: DummyInput => String = (_: DummyInput) => throw new RuntimeException("Tool error")
+    val errorTool = AgentTool.fromFunction("error_tool", "Tool that throws")(fun)
 
     val result = runLoop(
       Seq(
@@ -319,12 +315,8 @@ class AgentSpec extends AnyFlatSpec with Matchers {
   }
 
   "Agent with default ExceptionHandler" should "propagate IOException from tool" in {
-    val ioTool = AgentTool.fromFunction(
-      "io_tool",
-      "IO tool"
-    ) { (_: DummyInput) =>
-      throw new java.io.IOException("Network error")
-    }
+    val fun: DummyInput => String = (_: DummyInput) => throw new java.io.IOException("Network error")
+    val ioTool = AgentTool.fromFunction("io_tool", "IO tool")(fun)
 
     val config = AgentConfig(
       maxIterations = 3,
@@ -343,12 +335,8 @@ class AgentSpec extends AnyFlatSpec with Matchers {
   }
 
   it should "propagate InterruptedException from tool" in {
-    val interruptedTool = AgentTool.fromFunction(
-      "interrupted_tool",
-      "Interrupted tool"
-    ) { (_: DummyInput) =>
-      throw new InterruptedException("Thread interrupted")
-    }
+    val fun: DummyInput => String = (_: DummyInput) => throw new InterruptedException("Thread interrupted")
+    val interruptedTool = AgentTool.fromFunction("interrupted_tool", "Interrupted tool")(fun)
 
     val config = AgentConfig(
       maxIterations = 3,
@@ -367,12 +355,8 @@ class AgentSpec extends AnyFlatSpec with Matchers {
   }
 
   it should "send RuntimeException to LLM and continue loop" in {
-    val errorTool = AgentTool.fromFunction(
-      "error_tool",
-      "Error tool"
-    ) { (_: DummyInput) =>
-      throw new RuntimeException("Logic error")
-    }
+    val fun: DummyInput => String = (_: DummyInput) => throw new RuntimeException("Logic error")
+    val errorTool = AgentTool.fromFunction("error_tool", "Error tool")(fun)
 
     val config = AgentConfig(
       maxIterations = 3,
@@ -397,12 +381,8 @@ class AgentSpec extends AnyFlatSpec with Matchers {
   }
 
   "Agent with sendAllToLLM ExceptionHandler" should "send IOException to LLM instead of propagating" in {
-    val ioTool = AgentTool.fromFunction(
-      "io_tool",
-      "IO tool"
-    ) { (_: DummyInput) =>
-      throw new java.io.IOException("Network error")
-    }
+    val fun: DummyInput => String = (_: DummyInput) => throw new java.io.IOException("Network error")
+    val ioTool = AgentTool.fromFunction("io_tool", "IO tool")(fun)
 
     val config = AgentConfig(
       maxIterations = 3,
@@ -426,12 +406,8 @@ class AgentSpec extends AnyFlatSpec with Matchers {
   }
 
   "Agent with propagateAll ExceptionHandler" should "propagate all errors" in {
-    val errorTool = AgentTool.fromFunction(
-      "error_tool",
-      "Error tool"
-    ) { (_: DummyInput) =>
-      throw new RuntimeException("Any error")
-    }
+    val fun: DummyInput => String = (_: DummyInput) => throw new RuntimeException("Any error")
+    val errorTool = AgentTool.fromFunction("error_tool", "Error tool")(fun)
 
     val config = AgentConfig(
       maxIterations = 3,
@@ -511,12 +487,8 @@ class AgentSpec extends AnyFlatSpec with Matchers {
         Left(s"CUSTOM PARSE ERROR in $toolName")
     }
 
-    val errorTool = AgentTool.fromFunction(
-      "error_tool",
-      "Error tool"
-    ) { (_: DummyInput) =>
-      throw new IllegalArgumentException("Bad argument")
-    }
+    val fun: DummyInput => String = (_: DummyInput) => throw new IllegalArgumentException("Bad argument")
+    val errorTool = AgentTool.fromFunction("error_tool", "Error tool")(fun)
 
     val config = AgentConfig(
       maxIterations = 3,

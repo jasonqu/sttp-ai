@@ -15,17 +15,22 @@ trait AgentTool[T] {
 }
 
 object AgentTool {
-  def fromFunction[T](
+  def fromFunction[T, O](
       toolName: String,
       toolDescription: String
-  )(f: T => String)(implicit tapirSchema: TapirSchema[T], toolReadWriter: SnakePickle.ReadWriter[T]): AgentTool[T] =
+  )(f: T => O)(implicit tapirSchema: TapirSchema[T], toolReadWriter: SnakePickle.ReadWriter[T],
+               toolOutWriter: SnakePickle.Writer[O]): AgentTool[T] =
     new AgentTool[T] {
       override def name: String = toolName
       override def description: String = toolDescription
       override def jsonSchema: Schema =
         TapirSchemaToJsonSchema(tapirSchema, markOptionsAsNullable = true)
       override def readWriter: SnakePickle.ReadWriter[T] = toolReadWriter
-      override def execute(input: T): String = f(input)
+      override def execute(input: T): String =
+        f(input) match {
+          case str: String => str
+          case res => SnakePickle.write(res)
+        }
     }
 
   def dynamic(
